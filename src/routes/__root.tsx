@@ -89,11 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "JABAL — أكبر منصة رقمية لمواد البناء والخدمات الهندسية في الأردن. اطلب الإسمنت، الحديد، البلوك وأكثر بأقل من 30 ثانية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "JABAL Marketplace" },
       { name: "twitter:description", content: "JABAL — أكبر منصة رقمية لمواد البناء والخدمات الهندسية في الأردن. اطلب الإسمنت، الحديد، البلوك وأكثر بأقل من 30 ثانية." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/85097c42-dfbf-4dc2-925c-cf8917b63e48" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/85097c42-dfbf-4dc2-925c-cf8917b63e48" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

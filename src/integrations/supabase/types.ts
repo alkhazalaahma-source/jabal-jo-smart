@@ -454,6 +454,54 @@ export type Database = {
         }
         Relationships: []
       }
+      inventory_movements: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          order_id: string | null
+          product_id: string
+          quantity: number
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          order_id?: string | null
+          product_id: string
+          quantity: number
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          order_id?: string | null
+          product_id?: string
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_movements_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string | null
@@ -539,11 +587,13 @@ export type Database = {
           driver_id: string | null
           full_name: string
           id: string
+          inventory_managed: boolean
           notes: string | null
           order_number: string
           payment_method: Database["public"]["Enums"]["payment_method"]
           payment_proof_url: string | null
           phone: string
+          request_id: string | null
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           tax: number | null
@@ -562,11 +612,13 @@ export type Database = {
           driver_id?: string | null
           full_name: string
           id?: string
+          inventory_managed?: boolean
           notes?: string | null
           order_number?: string
           payment_method?: Database["public"]["Enums"]["payment_method"]
           payment_proof_url?: string | null
           phone: string
+          request_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal: number
           tax?: number | null
@@ -585,11 +637,13 @@ export type Database = {
           driver_id?: string | null
           full_name?: string
           id?: string
+          inventory_managed?: boolean
           notes?: string | null
           order_number?: string
           payment_method?: Database["public"]["Enums"]["payment_method"]
           payment_proof_url?: string | null
           phone?: string
+          request_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           tax?: number | null
@@ -664,6 +718,7 @@ export type Database = {
           price: number
           rating: number | null
           rating_count: number | null
+          reserved_quantity: number
           stock_quantity: number | null
           unit_ar: string | null
           unit_en: string | null
@@ -686,6 +741,7 @@ export type Database = {
           price: number
           rating?: number | null
           rating_count?: number | null
+          reserved_quantity?: number
           stock_quantity?: number | null
           unit_ar?: string | null
           unit_en?: string | null
@@ -708,6 +764,7 @@ export type Database = {
           price?: number
           rating?: number | null
           rating_count?: number | null
+          reserved_quantity?: number
           stock_quantity?: number | null
           unit_ar?: string | null
           unit_en?: string | null
@@ -1308,6 +1365,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_order_atomic: {
+        Args: { p_order_id: string; p_reason?: string }
+        Returns: Json
+      }
       consume_discount_code: { Args: { _code: string }; Returns: undefined }
       decrement_stock: {
         Args: { _product_id: string; _qty: number }
@@ -1321,6 +1382,20 @@ export type Database = {
         Returns: boolean
       }
       owns_company: { Args: { _company: string }; Returns: boolean }
+      place_order_atomic: {
+        Args: {
+          p_address: string
+          p_city: string
+          p_discount_code: string
+          p_full_name: string
+          p_items: Json
+          p_notes: string
+          p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_phone: string
+          p_request_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "supplier" | "driver" | "customer"

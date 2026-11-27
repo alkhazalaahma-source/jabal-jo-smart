@@ -1,180 +1,215 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { Send, Sparkles, Bot, User as UserIcon, Copy, Check, RotateCcw } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { useEffect, useMemo, useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport, type UIMessage } from "ai";
+import { Bot, Check, Copy, RotateCcw, Sparkles, User as UserIcon } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
+import { Message, MessageAction, MessageActions, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import { PromptInput, PromptInputBody, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
+import { Shimmer } from "@/components/ai-elements/shimmer";
 import { useI18n } from "@/lib/i18n";
-import { chatWithJabalAI } from "@/lib/ai.functions";
+import { CHAT_STORAGE_KEY, LEGACY_STORAGE_KEY, restoreMessages } from "@/lib/ai/history";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/ai-chat")({
-  head: () => ({ meta: [{ title: "جبل AI — Smart Construction Assistant" }] }),
+  head: () => ({
+    meta: [
+      { title: "جبل AI | مساعدك الذكي في الأردن" },
+      { name: "description", content: "اسأل جبل AI عن البناء والسوق الأردني والحسابات والمقارنات، واحصل على إجابات واضحة ومتدرجة مع حفظ محادثتك." },
+      { property: "og:title", content: "جبل AI | مساعدك الذكي في الأردن" },
+      { property: "og:description", content: "مساعد محاور يجيب بلغتك ولهجتك، ويوضح افتراضاته وحدود معلوماته." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: AIChat,
 });
 
-type Msg = { role: "user" | "assistant"; content: string };
-
-const STORAGE_KEY = "jabal_ai_chat_v1";
+function messageText(message: UIMessage) {
+  return message.parts
+    .filter((part) => part.type === "text")
+    .map((part) => part.text)
+    .join("");
+}
 
 function AIChat() {
   const { lang, t } = useI18n();
-  const chat = useServerFn(chatWithJabalAI);
-  const welcome: Msg = { role: "assistant", content: t("ai_welcome") };
-  const [messages, setMessages] = useState<Msg[]>([welcome]);
+  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/chat" }), []);
+  const { messages, setMessages, sendMessage, regenerate, status, stop, error, clearError } = useChat({
+    transport,
+    experimental_throttle: 50,
+  });
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [restored, setRestored] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const generating = status === "submitted" || status === "streaming";
 
-  // restore conversation
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Msg[];
-        if (Array.isArray(parsed) && parsed.length) setMessages(parsed);
-      }
-    } catch { /* ignore */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // persist
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-30))); } catch { /* ignore */ }
-  }, [messages]);
+      const saved = restoreMessages(localStorage.getItem(CHAT_STORAGE_KEY));
+      const legacy = saved.length ? [] : restoreMessages(localStorage.getItem(LEGACY_STORAGE_KEY));
+      const initial = saved.length ? saved : legacy;
+      if (initial.length) setMessages(initial);
+      if (legacy.length) localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(legacy));
+    } catch { /* Storage can be unavailable in private browsing. */ }
+    setRestored(true);
+  }, [setMessages]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [messages, loading]);
-
-  const send = async () => {
-    const text = input.trim();
-    if (!text || loading) return;
-    const next: Msg[] = [...messages, { role: "user", content: text }];
-    setMessages(next); setInput(""); setLoading(true);
+    if (!restored || generating) return;
     try {
-      // send last 20 messages for context (drop welcome if it's the first system-style msg)
-      const history = next.slice(-20).map((m) => ({ role: m.role, content: m.content }));
-      const { reply } = await chat({ data: { messages: history } });
-      setMessages([...next, { role: "assistant", content: reply }]);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "AI error");
-    } finally { setLoading(false); }
-  };
+      if (messages.length) localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages));
+      else localStorage.removeItem(CHAT_STORAGE_KEY);
+    } catch { /* Keep the in-memory conversation when storage is full. */ }
+  }, [messages, restored, generating]);
 
-  const copy = async (text: string, i: number) => {
+  const copy = async (text: string, id: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedIdx(i);
-      setTimeout(() => setCopiedIdx(null), 1500);
-    } catch { toast.error("Copy failed"); }
+      setCopiedId(id);
+      toast.success(lang === "ar" ? "تم نسخ الإجابة" : "Answer copied");
+      window.setTimeout(() => setCopiedId(null), 1500);
+    } catch {
+      toast.error(lang === "ar" ? "تعذّر النسخ؛ حدّد النص وانسخه يدوياً" : "Could not copy; select the text manually");
+    }
   };
 
   const reset = () => {
-    setMessages([welcome]);
-    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    if (generating) void stop();
+    setMessages([]);
+    clearError();
+    setInput("");
+    try {
+      localStorage.removeItem(CHAT_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch { /* ignore */ }
   };
 
   const suggestions = lang === "ar"
-    ? ["كم طن إسمنت أحتاج لبيت 200م²؟", "أفضل حي للسكن في عمّان بميزانية 80 ألف", "ما الفرق بين إسمنت Lafarge و Manaseer؟", "احسب تكلفة تشطيب فيلا 300م²", "نصائح لاختيار سيارة مستعملة في الأردن", "كيف أحسب ضريبة الدخل الأردنية؟"]
-    : ["Cement needed for a 200m² house?", "Best Amman neighborhood under 80k JOD?", "Lafarge vs Manaseer cement?", "Cost to finish a 300m² villa", "Tips for buying used cars in Jordan", "How to calculate Jordanian income tax?"];
+    ? ["كيف أقدّر كميات البناء لمشروعي؟", "قارن لي بين خيارين وأعطني معايير الاختيار", "ساعدني أراجع عرض سعر", "اكتب لي خطة عمل واضحة"]
+    : ["How can I estimate materials for my project?", "Compare two options using clear criteria", "Help me review a quotation", "Write a clear action plan"];
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-6 md:py-8 max-w-3xl animate-fade-in">
-        <div className="text-center mb-5">
-          <div className="inline-flex items-center gap-2 bg-accent/10 text-accent border border-accent/20 px-4 py-1.5 rounded-full text-sm font-semibold mb-3">
+      <div className="container mx-auto max-w-4xl px-3 py-5 md:px-4 md:py-8">
+        <div className="mb-4 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-4 py-1.5 text-sm font-semibold text-accent">
             <Sparkles className="h-4 w-4" /> JABAL AI
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">{t("nav_ai")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {lang === "ar" ? "مساعد ذكي شامل — يجيب عن أي سؤال بخبرة عميقة بالسوق الأردني" : "Smart assistant with deep Jordanian market expertise"}
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{t("nav_ai")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {lang === "ar" ? "اسأل بأي موضوع، واحصل على جواب واضح بلغتك ولهجتك" : "Ask anything and get a clear answer in your language"}
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-2xl shadow-card flex flex-col h-[72vh] overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/30">
-            <div className="text-xs text-muted-foreground">{messages.length - 1} {lang === "ar" ? "رسالة" : "messages"}</div>
-            <Button variant="ghost" size="sm" onClick={reset} className="text-xs h-7">
-              <RotateCcw className="h-3.5 w-3.5 me-1" /> {lang === "ar" ? "محادثة جديدة" : "New chat"}
+        <section aria-label={lang === "ar" ? "محادثة جبل AI" : "JABAL AI conversation"} className="flex h-[70dvh] min-h-[30rem] flex-col overflow-hidden rounded-2xl border bg-card shadow-card">
+          <div className="flex items-center justify-between border-b bg-muted/30 px-3 py-2">
+            <span className="text-xs text-muted-foreground">{messages.length} {lang === "ar" ? "رسالة" : "messages"}</span>
+            <Button variant="ghost" size="sm" onClick={reset} className="h-8 text-xs">
+              <RotateCcw className="h-3.5 w-3.5" /> {lang === "ar" ? "محادثة جديدة" : "New chat"}
             </Button>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 md:p-5 space-y-4">
-            {messages.map((m, i) => (
-              <div key={i} className={`flex gap-3 animate-fade-in-up ${m.role === "user" ? "flex-row-reverse" : ""}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${m.role === "user" ? "bg-primary" : "bg-accent"}`}>
-                  {m.role === "user" ? <UserIcon className="h-4 w-4 text-primary-foreground" /> : <Bot className="h-4 w-4 text-accent-foreground" />}
+          <Conversation className="min-h-0">
+            <ConversationContent className="gap-5 p-3 md:p-5">
+              {messages.length === 0 && (
+                <div className="flex h-full min-h-48 flex-col items-center justify-center px-4 text-center">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent"><Bot className="h-6 w-6" /></div>
+                  <h2 className="font-semibold">{t("ai_welcome")}</h2>
+                  <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{lang === "ar" ? "اكتب سؤالك بالتفصيل، واذكر الأرقام أو عروض الأسعار التي تريد مني تحليلها." : "Write your question with any figures or quotations you want me to analyse."}</p>
                 </div>
-                <div className={`group relative px-4 py-2.5 rounded-2xl max-w-[85%] ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
-                  {m.role === "assistant" ? (
-                    <div className="prose-chat text-sm">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{m.content}</ReactMarkdown>
-                    </div>
-                  ) : (
-                    <div className="text-sm whitespace-pre-wrap">{m.content}</div>
-                  )}
-                  {m.role === "assistant" && i > 0 && (
-                    <button
-                      onClick={() => copy(m.content, i)}
-                      className="absolute -bottom-2 end-2 opacity-0 group-hover:opacity-100 transition bg-card border border-border rounded-md p-1 shadow-card"
-                      aria-label="copy"
-                    >
-                      {copiedIdx === i ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-            {loading && (
-              <div className="flex gap-3 animate-fade-in">
-                <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-accent-foreground animate-pulse-soft" />
-                </div>
-                <div className="px-4 py-3 rounded-2xl bg-muted flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground animate-pulse-soft" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground animate-pulse-soft delay-150" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground animate-pulse-soft delay-300" />
-                </div>
-              </div>
-            )}
-          </div>
+              )}
 
-          {messages.length <= 1 && (
-            <div className="px-4 pb-3 flex flex-wrap gap-2">
-              {suggestions.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setInput(s)}
-                  className="text-xs bg-muted hover:bg-accent/10 hover:text-accent hover:border-accent/30 px-3 py-1.5 rounded-full border border-border transition"
-                >
-                  {s}
+              {messages.map((message) => {
+                const text = messageText(message);
+                const isLast = message.id === messages.at(-1)?.id;
+                return (
+                  <Message key={message.id} from={message.role}>
+                    <div className={`flex gap-2 ${message.role === "user" ? "flex-row-reverse" : ""}`}>
+                      <div className={`mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${message.role === "user" ? "bg-primary text-primary-foreground" : "bg-accent/10 text-accent"}`}>
+                        {message.role === "user" ? <UserIcon className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
+                      </div>
+                      <MessageContent className="leading-7">
+                        {message.role === "assistant" && !text && generating && isLast ? (
+                          <Shimmer className="py-2 text-sm">{lang === "ar" ? "جبل AI يكتب الإجابة..." : "JABAL AI is writing..."}</Shimmer>
+                        ) : message.role === "assistant" ? (
+                          <MessageResponse className="prose-chat" isAnimating={generating && isLast}>{text}</MessageResponse>
+                        ) : (
+                          <p className="whitespace-pre-wrap">{text}</p>
+                        )}
+                      </MessageContent>
+                    </div>
+                    {message.role === "assistant" && text && !(generating && isLast) && (
+                      <MessageActions className="ms-9">
+                        <MessageAction label={lang === "ar" ? "نسخ الإجابة" : "Copy answer"} tooltip={lang === "ar" ? "نسخ الإجابة" : "Copy answer"} onClick={() => copy(text, message.id)}>
+                          {copiedId === message.id ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+                        </MessageAction>
+                      </MessageActions>
+                    )}
+                  </Message>
+                );
+              })}
+              {status === "submitted" && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground"><Bot className="h-4 w-4 text-accent" /><Shimmer>{lang === "ar" ? "جبل AI يفكر..." : "JABAL AI is thinking..."}</Shimmer></div>
+              )}
+            </ConversationContent>
+            <ConversationScrollButton aria-label={lang === "ar" ? "الانتقال لأحدث رسالة" : "Scroll to latest message"} />
+          </Conversation>
+
+          {error && (
+            <div role="alert" className="mx-3 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm">
+              <span>{error.message || (lang === "ar" ? "تعذّر إكمال الإجابة." : "The answer could not be completed.")}</span>
+              <Button type="button" variant="outline" size="sm" onClick={() => { clearError(); void regenerate(); }}>{lang === "ar" ? "إعادة المحاولة" : "Retry"}</Button>
+            </div>
+          )}
+
+          {messages.length === 0 && (
+            <div className="flex flex-wrap gap-2 px-3 pb-3">
+              {suggestions.map((suggestion) => (
+                <button key={suggestion} type="button" onClick={() => setInput(suggestion)} className="rounded-full border bg-muted px-3 py-1.5 text-start text-xs transition-colors hover:border-accent/30 hover:bg-accent/10 hover:text-accent">
+                  {suggestion}
                 </button>
               ))}
             </div>
           )}
 
-          <div className="border-t border-border p-3 flex gap-2 bg-card">
-            <Textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-              placeholder={t("ai_input")}
-              rows={1}
-              className="resize-none min-h-10 max-h-32 bg-muted/40 border-border focus-visible:ring-1 focus-visible:ring-accent"
-            />
-            <Button onClick={send} disabled={loading || !input.trim()} className="bg-accent text-accent-foreground hover:bg-accent/90 shrink-0">
-              <Send className="h-4 w-4" />
-            </Button>
+          <div className="border-t p-3">
+            <PromptInput
+              onSubmit={({ text }) => {
+                const clean = text.trim();
+                if (!clean || generating) return;
+                clearError();
+                setInput("");
+                void sendMessage({ text: clean });
+              }}
+            >
+              <PromptInputBody>
+                <PromptInputTextarea
+                  name="message"
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  placeholder={t("ai_input")}
+                  maxLength={8000}
+                  rows={1}
+                  className="max-h-32 min-h-11"
+                  aria-label={lang === "ar" ? "اكتب رسالتك" : "Write your message"}
+                />
+                <PromptInputSubmit
+                  status={status}
+                  onStop={() => void stop()}
+                  disabled={!generating && !input.trim()}
+                  className="me-2 bg-accent text-accent-foreground hover:bg-accent/90"
+                  aria-label={generating ? (lang === "ar" ? "إيقاف الإجابة" : "Stop answer") : (lang === "ar" ? "إرسال" : "Send")}
+                />
+              </PromptInputBody>
+            </PromptInput>
           </div>
-        </div>
+        </section>
 
-        <p className="text-[11px] text-muted-foreground text-center mt-3">
-          {lang === "ar" ? "قد يخطئ الذكاء الاصطناعي — راجع المعلومات الحساسة مع مختص." : "AI can make mistakes — verify sensitive info with a specialist."}
+        <p className="mt-3 text-center text-[11px] leading-5 text-muted-foreground">
+          {lang === "ar" ? "قد يخطئ الذكاء الاصطناعي؛ راجع المعلومات الطبية والقانونية والمالية والأسعار المتغيرة مع مصدر موثوق." : "AI can make mistakes; verify medical, legal, financial and changing price information with a trusted source."}
         </p>
       </div>
     </Layout>

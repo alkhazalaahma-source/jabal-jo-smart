@@ -12,7 +12,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "JABAL — سوق البناء الذكي في الأردن" },
-      { name: "description", content: "اطلب مواد البناء والخدمات الهندسية في الأردن من JABAL. موردون موثقون، توصيل سريع، ودعم AI." },
+      { name: "description", content: "اطلب مواد البناء واستكشف الخدمات الهندسية في الأردن عبر JABAL، مع طلب إلكتروني ومساعد ذكي." },
+      { property: "og:title", content: "JABAL — سوق البناء الذكي في الأردن" },
+      { property: "og:description", content: "مواد البناء والخدمات الهندسية وطلبات المشاريع في منصة أردنية واحدة." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Home,
@@ -92,16 +96,16 @@ function Home() {
               </Link>
             </div>
 
-            <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            <div className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
               {[
-                { n: "500+", l: t("stat_suppliers") },
-                { n: "10K+", l: t("stat_products") },
-                { n: "12", l: t("stat_cities") },
-                { n: "98%", l: t("stat_satisfaction"), accent: true },
-              ].map((s) => (
-                <div key={s.l} className="bg-card/70 border border-border/60 rounded-2xl p-4">
-                  <div className={`text-2xl md:text-3xl font-bold ${s.accent ? "text-accent" : "text-foreground"}`}>{s.n}</div>
-                  <div className="text-xs text-muted-foreground mt-1">{s.l}</div>
+                { title: lang === "ar" ? "مواد وخدمات" : "Materials & services", description: lang === "ar" ? "في منصة واحدة" : "In one platform" },
+                { title: lang === "ar" ? "أسعار واضحة" : "Clear prices", description: lang === "ar" ? "تُراجع عند التأكيد" : "Checked at confirmation" },
+                { title: lang === "ar" ? "طلب إلكتروني" : "Online ordering", description: lang === "ar" ? "مع سجل للتتبع" : "With status history" },
+                { title: lang === "ar" ? "مساعد ذكي" : "Smart assistant", description: lang === "ar" ? "يجيب بلغتك" : "Answers in your language", accent: true },
+              ].map((item) => (
+                <div key={item.title} className="rounded-2xl border border-border/60 bg-card/70 p-4">
+                  <div className={`text-base font-bold md:text-lg ${item.accent ? "text-accent" : "text-foreground"}`}>{item.title}</div>
+                  <div className="mt-1 text-xs text-muted-foreground">{item.description}</div>
                 </div>
               ))}
             </div>
@@ -185,7 +189,7 @@ function Home() {
               {lang === "ar" ? "ابدأ مشروعك مع جبل اليوم" : "Start your project with JABAL today"}
             </h2>
             <p className="text-muted-foreground max-w-xl mx-auto mb-8 leading-relaxed">
-              {lang === "ar" ? "انضم لآلاف المقاولين والمهندسين الذين يثقون بجبل لتوفير الوقت والمال." : "Join thousands of contractors and engineers who trust JABAL to save time and money."}
+              {lang === "ar" ? "أنشئ حسابك لإدارة طلباتك ومشاريعك وحفظ سلتك بسهولة." : "Create your account to manage orders and projects and keep your cart in sync."}
             </p>
             <Link to="/auth">
               <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-xl shadow-card">

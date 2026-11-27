@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { availableStock, orderInputSchema } from "./commerce-rules";
 
 describe("inventory availability", () => {
@@ -6,9 +6,8 @@ describe("inventory availability", () => {
     expect(availableStock(100, 30)).toBe(70);
   });
   test("cart quantities never reduce available stock", () => {
-    const cartQuantity = 12;
-    expect(cartQuantity).toBe(12);
-    expect(availableStock(100, 0)).toBe(100);
+    const activeOrderReservations = 0;
+    expect(availableStock(100, activeOrderReservations)).toBe(100);
   });
 });
 
