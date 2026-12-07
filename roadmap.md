@@ -1,4 +1,9 @@
 # JABAL marketplace upgrade
+## Current error repair
+- [ ] Repair the marketplace build failure and inspect current runtime errors.
+- [ ] Verify public pages, mobile layouts, AI and authenticated purchasing; repair reproduced failures.
+- [ ] Run regression tests and record any external blockers without claiming unverified completion.
+
 - [ ] Audit purchase, stock, role access, and primary mobile journeys.
 - [ ] Make order creation atomic, price-validated and idempotent; keep reservations separate from carts.
 - [ ] Record stock movements and release reservations on cancellation; surface supplier low-stock actions.

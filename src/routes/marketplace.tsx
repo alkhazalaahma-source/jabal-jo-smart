@@ -14,7 +14,7 @@ export const Route = createFileRoute("/marketplace")({
     q: typeof s.q === "string" ? s.q : undefined,
     category: typeof s.category === "string" ? s.category : undefined,
   }),
-  head: () => ({ meta: [{ title: "السوق — JABAL Marketplace" }, { name: "description", content: "تصفح آلاف منتجات البناء بأفضل الأسعار من موردين موثقين في الأردن." }] }),
+  head: () => ({ meta: [{ title: "السوق — JABAL Marketplace" }, { name: "description", content: "تصفح مواد البناء وقارن المنتجات والأسعار المعروضة في سوق جبل الأردني." }, { property: "og:title", content: "السوق — JABAL Marketplace" }, { property: "og:description", content: "تصفح مواد البناء وقارن المنتجات والأسعار المعروضة في سوق جبل الأردني." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Marketplace,
 });
 
@@ -36,7 +36,7 @@ function Marketplace() {
 
   useEffect(() => {
     setLoading(true);
-    let query = supabase.from("products").select("*, category:categories!inner(slug)");
+    let query = supabase.from("products").select("*, category:categories!inner(slug)").order("created_at", { ascending: false });
     if (cat) query = query.eq("category.slug", cat);
     query.then(({ data }) => {
       setProducts((data ?? []) as unknown as Product[]);
@@ -52,7 +52,6 @@ function Marketplace() {
     }
     if (sort === "price_low") r = [...r].sort((a, b) => Number(a.price) - Number(b.price));
     if (sort === "price_high") r = [...r].sort((a, b) => Number(b.price) - Number(a.price));
-    if (sort === "popular") r = [...r].sort((a, b) => Number(b.rating ?? 0) - Number(a.rating ?? 0));
     return r;
   }, [products, q, sort]);
 
@@ -70,7 +69,6 @@ function Marketplace() {
             <SelectTrigger className="md:w-56"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="newest">{t("sort_newest")}</SelectItem>
-              <SelectItem value="popular">{t("sort_popular")}</SelectItem>
               <SelectItem value="price_low">{t("sort_price_low")}</SelectItem>
               <SelectItem value="price_high">{t("sort_price_high")}</SelectItem>
             </SelectContent>
