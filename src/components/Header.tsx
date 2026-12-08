@@ -46,7 +46,7 @@ export function Header() {
         </Link>
 
 
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav className="hidden min-[1800px]:flex items-center gap-1">
           {nav.map((n) => (
             <Link
               key={n.to}
@@ -95,14 +95,14 @@ export function Header() {
             </Link>
           )}
 
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(!open)}>
+          <Button variant="ghost" size="icon" className="min-[1800px]:hidden" aria-label={lang === "ar" ? "القائمة" : "Menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
       </div>
 
       {open && (
-        <div className="lg:hidden border-t glass">
+        <div className="min-[1800px]:hidden border-t glass max-h-[calc(100dvh-4rem)] overflow-y-auto">
           <nav className="container mx-auto px-4 py-3 flex flex-col gap-1">
             {nav.map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="px-3 py-2 rounded-md hover:bg-accent/10">

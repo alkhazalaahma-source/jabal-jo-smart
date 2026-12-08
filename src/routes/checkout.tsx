@@ -112,9 +112,11 @@ function Checkout() {
           expected_price: Number(item.product?.price ?? 0),
         })),
       } });
-      await clear();
       setDone({ id: order.id, number: order.order_number, total: order.total });
       toast.success(lang === "ar" ? "تم تأكيد طلبك وحجز الكميات" : "Your order and stock reservation are confirmed");
+      try { await clear(); } catch {
+        toast.warning(lang === "ar" ? "طلبك مؤكد، لكن تعذّر تحديث السلة؛ لا تعِد إرسال الطلب." : "Your order is confirmed, but the cart could not be refreshed. Do not submit again.");
+      }
     } catch (error) {
       toast.error(commerceError(error, lang === "ar"));
     } finally {

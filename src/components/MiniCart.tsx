@@ -6,13 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
+import { commerceError } from "@/lib/commerce-rules";
+import { toast } from "sonner";
 
 export function MiniCart() {
-  const { items, count, subtotal, update, remove } = useCart();
+  const { items, count, subtotal, update, remove, busy } = useCart();
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
   const currency = lang === "ar" ? "د.أ" : "JOD";
+  const change = async (operation: () => Promise<void>) => {
+    try { await operation(); } catch (error) { toast.error(commerceError(error, lang === "ar")); }
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -59,11 +64,11 @@ export function MiniCart() {
                       <div className="text-orange-grad font-bold text-sm mt-0.5">{price.toFixed(2)} {currency}</div>
                       <div className="flex items-center gap-2 mt-1.5">
                         <div className="flex items-center border rounded-md">
-                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => update(i.product_id, i.quantity - 1)}><Minus className="h-3 w-3" /></Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" disabled={busy} aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"} onClick={() => void change(() => update(i.product_id, i.quantity - 1))}><Minus className="h-3 w-3" /></Button>
                           <span className="w-8 text-center text-sm font-bold">{i.quantity}</span>
-                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => update(i.product_id, i.quantity + 1)}><Plus className="h-3 w-3" /></Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" disabled={busy} aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"} onClick={() => void change(() => update(i.product_id, i.quantity + 1))}><Plus className="h-3 w-3" /></Button>
                         </div>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 ms-auto" onClick={() => remove(i.product_id)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 ms-auto" disabled={busy} aria-label={lang === "ar" ? "حذف المنتج" : "Remove product"} onClick={() => void change(() => remove(i.product_id))}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>

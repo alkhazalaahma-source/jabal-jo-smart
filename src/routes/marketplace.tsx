@@ -6,6 +6,7 @@ import { ProductCard, type Product } from "@/components/ProductCard";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,20 +30,31 @@ function Marketplace() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Cat[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => { setQ(initQ); setCat(initCat); }, [initQ, initCat]);
 
   useEffect(() => {
-    supabase.from("categories").select("*").order("sort_order").then(({ data }) => setCategories((data ?? []) as Cat[]));
-  }, []);
+    let active = true;
+    supabase.from("categories").select("*").order("sort_order").then(({ data }) => { if (active) setCategories((data ?? []) as Cat[]); });
+    return () => { active = false; };
+  }, [attempt]);
 
   useEffect(() => {
     setLoading(true);
+    setLoadError(false);
+    let active = true;
     let query = supabase.from("products").select("*, category:categories!inner(slug)").order("created_at", { ascending: false });
     if (cat) query = query.eq("category.slug", cat);
-    query.then(({ data }) => {
+    query.then(({ data, error }) => {
+      if (!active) return;
+      setLoadError(Boolean(error));
       setProducts((data ?? []) as unknown as Product[]);
       setLoading(false);
     });
-  }, [cat]);
+    return () => { active = false; };
+  }, [cat, attempt]);
 
   const filtered = useMemo(() => {
     let r = products;
@@ -93,6 +105,11 @@ function Marketplace() {
 
         {loading ? (
           <div className="text-center py-20 text-muted-foreground">{t("loading")}</div>
+        ) : loadError ? (
+          <div role="alert" className="py-20 text-center">
+            <p className="mb-4 text-muted-foreground">{lang === "ar" ? "تعذّر تحميل المنتجات. تحقق من الاتصال وحاول مجدداً." : "Products could not be loaded. Check your connection and try again."}</p>
+            <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>{lang === "ar" ? "إعادة المحاولة" : "Retry"}</Button>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 text-muted-foreground">{t("no_results")}</div>
         ) : (
