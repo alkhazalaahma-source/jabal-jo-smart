@@ -1,0 +1,238 @@
+# JABAL --- Development Roadmap
+
+## Security, Performance, and Authentication
+
+**Purpose:** This document defines a safe, measurable development plan
+for the JABAL platform. It is a planning and implementation guide, not
+proof that any security control has already been implemented.
+
+## 1. Mandatory rules before changing code
+
+1.  Inspect the existing repository, framework, deployment setup,
+    database, authentication provider, and current implementation before
+    proposing changes.
+2.  Preserve existing business logic, UI, Arabic/English support,
+    RTL/LTR behavior, routes, roles, and working features.
+3.  Do not replace the project architecture or introduce a new service
+    unless the audit demonstrates a clear need and the change is
+    approved.
+4.  Never expose secrets, service-role keys, database passwords, private
+    API keys, access tokens, or `.env` contents in frontend code, logs,
+    screenshots, commits, or documentation.
+5.  Do not disable Row Level Security (RLS), authorization checks,
+    validation, or security policies to make a feature work.
+6.  Do not make destructive database changes, production migrations,
+    bulk data edits, or account/role changes without an explicit review
+    and approval.
+7.  Work in small phases. For each phase: explain findings, propose a
+    plan, wait for approval, implement, run tests, review the diff, and
+    report results.
+8.  If a requirement is unclear or a test fails, stop and report the
+    issue instead of guessing.
+
+## 2. Phase 0 --- Baseline audit
+
+-   Identify the framework, package manager, build commands, hosting
+    provider, database, authentication provider, and external
+    integrations.
+-   Map public routes, protected routes, admin routes, user roles, and
+    permission boundaries.
+-   Review database tables, relationships, indexes, RLS policies,
+    storage buckets, and database functions where applicable.
+-   Review login, registration, logout, email verification, password
+    reset, session refresh, and redirect flows.
+-   Record current performance measurements before optimizing.
+-   Run existing tests, lint, type checks, and production build; record
+    failures that existed before changes.
+-   Produce an audit report with severity, evidence, affected
+    files/tables, recommended fix, and risk. Do not claim a
+    vulnerability without evidence.
+
+**Deliverable:** `docs/BASELINE_AUDIT.md` (create only if approved).
+
+## 3. Phase 1 --- Security hardening
+
+### Application and API security
+
+-   Validate and normalize all untrusted input on the server or trusted
+    backend boundary.
+-   Enforce authorization on every protected server action, API
+    endpoint, database operation, and storage operation. Hiding a button
+    in the UI is not authorization.
+-   Prevent insecure direct object references: verify that the current
+    user is allowed to access the requested record.
+-   Use parameterized database queries or the platform's safe query
+    builder; avoid unsafe dynamic SQL.
+-   Protect state-changing browser requests against CSRF where the
+    architecture requires it.
+-   Configure a restrictive Content Security Policy (CSP) and
+    appropriate security headers after checking compatibility with the
+    current hosting and third-party integrations.
+-   Avoid exposing stack traces, internal IDs, secrets, or sensitive
+    personal/business data in client-facing errors.
+-   Add safe, structured security logging. Never log passwords, tokens,
+    full payment details, or secret values.
+-   Review dependencies and remove unused packages; update vulnerable
+    packages with compatibility tests.
+
+### Database and storage
+
+-   If the project uses Supabase or another RLS-capable database, verify
+    RLS is enabled on every table exposed to client access.
+-   Review each RLS policy for `SELECT`, `INSERT`, `UPDATE`, and
+    `DELETE`; apply least privilege and test both allowed and denied
+    access.
+-   Ensure privileged service credentials are server-only and never
+    bundled into browser code.
+-   Restrict storage buckets and file operations. Validate file type,
+    size, ownership, and allowed paths; do not trust filename extensions
+    alone.
+-   Review database functions, triggers, views, and elevated-privilege
+    functions for unintended access.
+-   Add indexes only where query plans and measurements justify them.
+
+### Accounts and operational security
+
+-   Apply least privilege to administrator and staff roles.
+-   Require stronger authentication for privileged accounts when
+    supported; consider MFA for administrators.
+-   Add rate limiting and abuse protection to login, registration,
+    password reset, verification, and other sensitive endpoints.
+-   Provide safe account recovery and a documented process for revoking
+    sessions after suspected compromise.
+-   Keep secrets in the hosting provider's secret manager/environment
+    configuration, not in Git.
+
+**Acceptance checks:** - A normal user cannot read or modify another
+user's private records. - A supplier, contractor, engineer, driver, and
+administrator can access only the actions and records permitted to their
+role. - Unauthenticated users cannot access protected pages or backend
+data. - No privileged key or secret appears in the client bundle or
+repository. - Denied requests fail safely and do not leak sensitive
+information.
+
+## 4. Phase 2 --- Performance and speed
+
+-   Measure real baseline performance on key journeys: home,
+    search/catalog, product details, cart, checkout or inquiry flow,
+    login, and dashboard.
+-   Use Lighthouse and Core Web Vitals where applicable: LCP, INP, and
+    CLS. Record device/network conditions and compare before/after.
+-   Identify oversized JavaScript bundles; split routes and load
+    non-critical modules only when needed.
+-   Optimize images: correct dimensions, modern formats where supported,
+    responsive sizes, compression, and lazy loading below the fold. Keep
+    important above-the-fold content prioritized.
+-   Reduce unnecessary re-renders and duplicate network/database
+    requests.
+-   Add pagination or incremental loading to long product, supplier,
+    order, and message lists.
+-   Optimize slow database queries using query plans and measured
+    indexes; avoid fetching unused columns or entire datasets.
+-   Use caching only for data that can safely be shared. Never publicly
+    cache private user, cart, order, or account data.
+-   Add loading, empty, and error states so slow requests do not make
+    the interface appear broken.
+-   Preserve accessibility, mobile responsiveness, and Arabic/English
+    layout.
+
+**Acceptance checks:** - Key pages show measurable improvement against
+the recorded baseline. - No private data is served from shared/public
+caches. - Search, filters, pagination, cart, and dashboards return
+correct data. - No visual regressions or broken mobile/RTL layouts.
+
+## 5. Phase 3 --- Authentication and access experience
+
+-   Review the existing authentication provider and flow before changing
+    it.
+-   Make registration and login validation clear, accessible, and
+    consistent in Arabic and English.
+-   Use secure provider-supported session handling; do not store
+    long-lived sensitive tokens in insecure browser storage.
+-   Ensure session refresh, logout, expiry, and revocation work
+    correctly.
+-   Implement email verification and password reset with short-lived,
+    single-use links/tokens using the provider's supported flow.
+-   Validate redirect destinations to prevent open-redirect
+    vulnerabilities; allow only trusted internal destinations.
+-   Show generic login/recovery errors where detailed messages could
+    reveal whether an account exists.
+-   Add rate limits and abuse controls to authentication endpoints.
+-   Protect admin routes and backend operations independently of
+    frontend route guards.
+-   Keep the user signed in only according to the provider's secure
+    session rules; provide a clear logout action.
+-   Test the full flow on mobile and desktop, including deep links and
+    expired sessions.
+
+**Acceptance checks:** - Registration, verification, login, logout,
+session expiry, and password reset work end to end. - Users are
+redirected only to trusted destinations. - A user cannot elevate their
+own role or access admin features by editing client state or requests. -
+Expired or revoked sessions cannot continue accessing protected
+resources.
+
+## 6. Phase 4 --- Regression testing and release
+
+-   Add or update unit, integration, and end-to-end tests for
+    authentication, permissions, critical business flows, and error
+    handling.
+-   Test role boundaries using separate test accounts for each role.
+-   Run lint, type checks, tests, and a production build.
+-   Review the full code diff and database migration plan.
+-   Use a staging environment and backup/rollback plan before production
+    deployment.
+-   Release in small, reversible changes and monitor errors, latency,
+    and authentication failures.
+-   Document any remaining risks and follow-up work.
+
+**Release gate:** Do not deploy if critical tests fail, authorization is
+uncertain, secrets are exposed, or a migration has not been reviewed and
+backed up.
+
+## 7. Suggested priority order
+
+  -----------------------------------------------------------------------
+  Priority                            Work
+  ----------------------------------- -----------------------------------
+  P0 --- Critical                     Secret exposure, broken
+                                      authorization, missing/incorrect
+                                      RLS, account takeover risks
+
+  P1 --- High                         Authentication reliability, rate
+                                      limiting, admin protection,
+                                      sensitive storage access
+
+  P2 --- Medium                       Slow database queries, large
+                                      assets, excessive requests, route
+                                      loading
+
+  P3 --- Improvement                  UX polish, monitoring dashboards,
+                                      further performance tuning
+  -----------------------------------------------------------------------
+
+## 8. Required report after every phase
+
+The developer/AI agent must report:
+
+1.  What was inspected.
+2.  Findings supported by evidence.
+3.  Files and database objects changed.
+4.  Security and compatibility implications.
+5.  Tests run and exact results.
+6.  Items not completed and why.
+7.  Any manual action or approval required.
+
+Do not state that the site is "secure," "fully optimized," or "fixed"
+without evidence and passing verification.
+
+------------------------------------------------------------------------
+
+## 9. First instruction for the AI coding agent
+
+**Start with Phase 0 only.** Inspect the existing JABAL repository and
+produce a read-only audit of security, performance, and authentication.
+Do not edit files, change database policies, run migrations, modify user
+accounts, or deploy anything during the audit. Present findings with
+evidence and a prioritized implementation plan. Wait for explicit
+approval before making changes.
