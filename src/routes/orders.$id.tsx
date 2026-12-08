@@ -1,3 +1,4 @@
+import { ORDER_STAGES, ORDER_STATUS_LABEL } from "@/lib/order-status";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -30,11 +31,11 @@ type Order = { id: string; order_number: string; created_at: string; total: numb
 type Item = { id: string; product_name: string; quantity: number; unit_price: number; subtotal: number };
 type Track = { id: string; status: string; note: string | null; created_at: string };
 
-const STAGES = ["pending", "confirmed", "preparing", "out_for_delivery", "delivered"] as const;
+const STAGES = ORDER_STAGES;
 const STAGE_LABEL: Record<string, { ar: string; en: string; icon: typeof Package }> = {
   pending: { ar: "بانتظار التأكيد", en: "Pending", icon: Clock },
   confirmed: { ar: "تم التأكيد", en: "Confirmed", icon: CheckCircle2 },
-  preparing: { ar: "قيد التجهيز", en: "Preparing", icon: Package },
+  processing: { ar: ORDER_STATUS_LABEL.processing.ar, en: ORDER_STATUS_LABEL.processing.en, icon: Package },
   shipped: { ar: "تم الشحن", en: "Shipped", icon: Truck },
   out_for_delivery: { ar: "خرج للتوصيل", en: "Out for Delivery", icon: Truck },
   delivered: { ar: "تم التسليم", en: "Delivered", icon: Home },
@@ -113,7 +114,7 @@ function OrderDetail() {
                 const Icon = STAGE_LABEL[stage].icon;
                 const complete = index <= currentIdx;
                 return (
-                  <div key={stage} className="relative z-10 flex w-1/5 flex-col items-center text-center">
+                  <div key={stage} className="relative z-10 flex min-w-0 flex-1 flex-col items-center text-center">
                     <div className={`flex h-10 w-10 items-center justify-center rounded-full ${complete ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}><Icon className="h-5 w-5" /></div>
                     <span className={`mt-2 text-[10px] sm:text-xs ${complete ? "font-semibold" : "text-muted-foreground"}`}>{STAGE_LABEL[stage][lang]}</span>
                   </div>

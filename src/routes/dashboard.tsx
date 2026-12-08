@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ORDER_TRANSITIONS, isOrderStatus, orderStatusLabel } from "@/lib/order-status";
 import { useEffect, useState } from "react";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,6 @@ export const Route = createFileRoute("/dashboard")({
 
 type Order = { id: string; order_number: string; full_name: string; city: string; total: number; status: string; driver_id: string | null; created_at: string | null };
 
-const STATUSES = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
 
 function Dashboard() {
   const { lang } = useI18n();
@@ -96,7 +96,7 @@ function AdminPanel({ ar }: { ar: boolean }) {
             <span>{o.full_name} · {o.city}</span>
             <span className="font-bold">{Number(o.total).toFixed(2)} JD</span>
             <select className="border rounded-md px-2 py-1 bg-background" value={o.status} onChange={(e) => update(o.id, { status: e.target.value })}>
-              {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              {[o.status, ...(isOrderStatus(o.status) ? ORDER_TRANSITIONS[o.status] : [])].map((s) => <option key={s} value={s}>{orderStatusLabel(s, ar ? "ar" : "en")}</option>)}
             </select>
             <select className="border rounded-md px-2 py-1 bg-background" value={o.driver_id ?? ""} onChange={(e) => update(o.id, { driver_id: e.target.value || null })}>
               <option value="">{ar ? "بدون سائق" : "No driver"}</option>
@@ -169,7 +169,7 @@ function DriverPanel({ ar }: { ar: boolean }) {
       {orders.length === 0 && <p className="text-sm text-muted-foreground">{ar ? "لا توجد طلبات مسندة" : "No assigned orders"}</p>}
       {orders.map((o) => (
         <div key={o.id} className="flex flex-wrap items-center gap-2 border rounded-xl p-3 text-sm mb-2">
-          <span className="font-mono">{o.order_number}</span><span>{o.full_name} · {o.city}</span><span>{o.status}</span>
+          <span className="font-mono">{o.order_number}</span><span>{o.full_name} · {o.city}</span><span>{orderStatusLabel(o.status, ar ? "ar" : "en")}</span>
           <Button size="sm" variant="outline" onClick={() => mark(o.id, "shipped")}>{ar ? "بالطريق" : "On the way"}</Button>
           <Button size="sm" onClick={() => mark(o.id, "delivered")}>{ar ? "تم التسليم" : "Delivered"}</Button>
         </div>

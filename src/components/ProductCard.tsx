@@ -20,6 +20,10 @@ export type Product = {
   stock_quantity?: number | null;
   reserved_quantity?: number | null;
   featured?: boolean | null;
+  rating?: number | null;
+  rating_count?: number | null;
+  order_count?: number | null;
+  created_at?: string | null;
 };
 
 export function ProductCard({ product }: { product: Product }) {

@@ -62,6 +62,7 @@ function Marketplace() {
       const ql = q.toLowerCase();
       r = r.filter((p) => p.name_ar.toLowerCase().includes(ql) || p.name_en.toLowerCase().includes(ql));
     }
+    if (sort === "newest") r = [...r].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
     if (sort === "price_low") r = [...r].sort((a, b) => Number(a.price) - Number(b.price));
     if (sort === "price_high") r = [...r].sort((a, b) => Number(b.price) - Number(a.price));
     return r;

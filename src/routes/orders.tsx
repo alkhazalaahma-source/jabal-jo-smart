@@ -5,6 +5,7 @@ import { Layout } from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
+import { orderStatusLabel } from "@/lib/order-status";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/orders")({
@@ -47,7 +48,7 @@ function Orders() {
                   </div>
                   <div className="text-end">
                     <div className="text-xl font-black text-orange-grad">{Number(o.total).toFixed(2)} {lang === "ar" ? "د.أ" : "JOD"}</div>
-                    <Badge className="mt-1">{o.status}</Badge>
+                    <Badge className="mt-1">{orderStatusLabel(o.status, lang)}</Badge>
                     <div className="text-xs text-accent mt-1">{lang === "ar" ? "تتبع الطلب ←" : "Track →"}</div>
                   </div>
                 </div>

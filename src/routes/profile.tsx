@@ -23,7 +23,6 @@ function Profile() {
   const [f, setF] = useState({ full_name: "", phone: "", city: "" });
   const [saving, setSaving] = useState(false);
   const [roles, setRoles] = useState<string[]>([]);
-  const [adminExists, setAdminExists] = useState<boolean | null>(null);
   const [loyalty, setLoyalty] = useState(0);
 
   useEffect(() => { if (!loading && !user) nav({ to: "/auth", search: { redirect: "/profile" } as never }); }, [user, loading, nav]);
@@ -39,9 +38,6 @@ function Profile() {
     supabase.from("user_roles").select("role").eq("user_id", user.id).then(({ data }) => {
       setRoles((data ?? []).map((r) => r.role as string));
     });
-    supabase.from("user_roles").select("user_id", { count: "exact", head: true }).eq("role", "admin").then(({ count }) => {
-      setAdminExists((count ?? 0) > 0);
-    });
   }, [user]);
 
   const save = async (e: React.FormEvent) => {
@@ -50,15 +46,6 @@ function Profile() {
     const { error } = await supabase.from("profiles").update(f).eq("id", user.id);
     setSaving(false);
     if (error) toast.error(error.message); else toast.success(lang === "ar" ? "تم الحفظ" : "Saved");
-  };
-
-  const claimAdmin = async () => {
-    if (!user) return;
-    const { error } = await supabase.from("user_roles").insert({ user_id: user.id, role: "admin" });
-    if (error) return toast.error(error.message);
-    toast.success(lang === "ar" ? "تم منحك صلاحيات المدير" : "Admin role granted");
-    setRoles((r) => [...r, "admin"]);
-    setAdminExists(true);
   };
 
   const roleLabel = (r: string) => {
@@ -82,11 +69,6 @@ function Profile() {
                 </Badge>
               ))}
             </div>
-            {adminExists === false && !roles.includes("admin") && (
-              <Button onClick={claimAdmin} size="sm" className="mt-3 bg-orange-grad text-accent-foreground">
-                <Crown className="h-4 w-4 me-1.5" /> {lang === "ar" ? "تفعيل حساب المدير الأول" : "Claim first admin"}
-              </Button>
-            )}
           </div>
           <div>
             <div className="text-xs text-muted-foreground mb-2 flex items-center gap-1"><Gift className="h-3.5 w-3.5" /> {lang === "ar" ? "نقاط الولاء" : "Loyalty Points"}</div>
