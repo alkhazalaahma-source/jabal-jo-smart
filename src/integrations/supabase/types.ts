@@ -1393,14 +1393,33 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_dashboard_summary: { Args: { p_low_stock?: number }; Returns: Json }
+      admin_list_users: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string }
+        Returns: Json
+      }
+      admin_orders_timeseries: { Args: { p_days?: number }; Returns: Json }
+      assert_admin: { Args: Record<PropertyKey, never>; Returns: undefined }
       cancel_order_atomic: {
         Args: { p_order_id: string; p_reason?: string }
         Returns: Json
       }
       consume_discount_code: { Args: { _code: string }; Returns: undefined }
+      contractor_dashboard_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      customer_dashboard_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       decrement_stock: {
         Args: { _product_id: string; _qty: number }
         Returns: undefined
+      }
+      driver_dashboard_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       has_role: {
         Args: {
@@ -1409,6 +1428,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_roles: { Args: Record<PropertyKey, never>; Returns: string[] }
       owns_company: { Args: { _company: string }; Returns: boolean }
       place_order_atomic: {
         Args: {
@@ -1422,6 +1442,14 @@ export type Database = {
           p_phone: string
           p_request_id: string
         }
+        Returns: Json
+      }
+      supplier_dashboard_summary: {
+        Args: { p_low_stock?: number }
+        Returns: Json
+      }
+      supplier_list_orders: {
+        Args: { p_limit?: number; p_offset?: number }
         Returns: Json
       }
     }
