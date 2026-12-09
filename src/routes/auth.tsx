@@ -11,6 +11,9 @@ import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
+import { PasswordInput } from "@/components/PasswordInput";
+import { PasswordStrength } from "@/components/PasswordStrength";
+import { checkPassword } from "@/lib/password-strength";
 import logo from "@/assets/jabal-logo.png";
 
 export const Route = createFileRoute("/auth")({
@@ -62,7 +65,14 @@ function AuthPage() {
   const doLogin = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true);
     const { error } = await supabase.auth.signInWithPassword(login);
-    if (error) { setLoading(false); return toast.error(error.message); }
+    if (error) {
+      setLoading(false);
+      const msg = /invalid login/i.test(error.message) ? (lang === "ar" ? "البريد أو كلمة المرور غير صحيحة" : "Incorrect email or password")
+        : /not confirmed/i.test(error.message) ? (lang === "ar" ? "يرجى تأكيد بريدك الإلكتروني أولاً" : "Please confirm your email first")
+        : /rate|too many/i.test(error.message) ? (lang === "ar" ? "محاولات كثيرة، حاول بعد قليل" : "Too many attempts, try again shortly")
+        : error.message;
+      return toast.error(msg);
+    }
     const needsMfa = await checkMfa();
     setLoading(false);
     if (!needsMfa) toast.success(lang === "ar" ? "تم تسجيل الدخول" : "Signed in");
@@ -70,7 +80,9 @@ function AuthPage() {
 
 
   const doSignup = async (e: React.FormEvent) => {
-    e.preventDefault(); setLoading(true);
+    e.preventDefault();
+    if (!checkPassword(signup.password).valid) return toast.error(lang === "ar" ? "كلمة المرور لا تستوفي الشروط" : "Password doesn't meet the requirements");
+    setLoading(true);
     const { error } = await supabase.auth.signUp({
       email: signup.email,
       password: signup.password,
@@ -133,7 +145,8 @@ function AuthPage() {
             <TabsContent value="login">
               <form onSubmit={doLogin} className="space-y-3 mt-4">
                 <div><Label>{t("email")}</Label><Input type="email" required value={login.email} onChange={(e) => setLogin({ ...login, email: e.target.value })} /></div>
-                <div><Label>{t("password")}</Label><Input type="password" required value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} /></div>
+                <div><Label>{t("password")}</Label><PasswordInput required autoComplete="current-password" value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} /></div>
+                <div className="text-end"><Link to="/forgot-password" className="text-xs text-accent hover:underline">{lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot password?"}</Link></div>
                 <Button type="submit" disabled={loading} className="w-full bg-orange-grad text-accent-foreground hover:opacity-90">{loading ? t("loading") : t("login")}</Button>
               </form>
             </TabsContent>
@@ -143,7 +156,8 @@ function AuthPage() {
                 <div><Label>{t("full_name")}</Label><Input required value={signup.full_name} onChange={(e) => setSignup({ ...signup, full_name: e.target.value })} /></div>
                 <div><Label>{t("email")}</Label><Input type="email" required value={signup.email} onChange={(e) => setSignup({ ...signup, email: e.target.value })} /></div>
                 <div><Label>{t("phone")}</Label><Input value={signup.phone} onChange={(e) => setSignup({ ...signup, phone: e.target.value })} /></div>
-                <div><Label>{t("password")}</Label><Input type="password" minLength={6} required value={signup.password} onChange={(e) => setSignup({ ...signup, password: e.target.value })} /></div>
+                <div><Label>{t("password")}</Label><PasswordInput required autoComplete="new-password" value={signup.password} onChange={(e) => setSignup({ ...signup, password: e.target.value })} /></div>
+                {signup.password && <PasswordStrength value={signup.password} />}
                 <Button type="submit" disabled={loading} className="w-full bg-orange-grad text-accent-foreground hover:opacity-90">{loading ? t("loading") : t("register")}</Button>
               </form>
             </TabsContent>

@@ -20,6 +20,7 @@ import { Route as ComplaintsRouteImport } from './routes/complaints'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as InspectionRouteImport } from './routes/inspection'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as OrdersRouteImport } from './routes/orders'
@@ -28,6 +29,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ReferralRouteImport } from './routes/referral'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RfqRouteImport } from './routes/rfq'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as ServicesRouteImport } from './routes/services'
@@ -97,6 +99,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InspectionRoute = InspectionRouteImport.update({
   id: '/inspection',
   path: '/inspection',
@@ -135,6 +142,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const ReferralRoute = ReferralRouteImport.update({
   id: '/referral',
   path: '/referral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RfqRoute = RfqRouteImport.update({
@@ -215,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/inspection': typeof InspectionRoute
   '/marketplace': typeof MarketplaceRoute
   '/orders': typeof OrdersRouteWithChildren
@@ -223,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/referral': typeof ReferralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rfq': typeof RfqRoute
   '/security': typeof SecurityRoute
   '/services': typeof ServicesRoute
@@ -249,6 +263,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/inspection': typeof InspectionRoute
   '/marketplace': typeof MarketplaceRoute
   '/orders': typeof OrdersRouteWithChildren
@@ -257,6 +272,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/referral': typeof ReferralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rfq': typeof RfqRoute
   '/security': typeof SecurityRoute
   '/services': typeof ServicesRoute
@@ -284,6 +300,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/inspection': typeof InspectionRoute
   '/marketplace': typeof MarketplaceRoute
   '/orders': typeof OrdersRouteWithChildren
@@ -292,6 +309,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/referral': typeof ReferralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rfq': typeof RfqRoute
   '/security': typeof SecurityRoute
   '/services': typeof ServicesRoute
@@ -320,6 +338,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/faq'
+    | '/forgot-password'
     | '/inspection'
     | '/marketplace'
     | '/orders'
@@ -328,6 +347,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/projects'
     | '/referral'
+    | '/reset-password'
     | '/rfq'
     | '/security'
     | '/services'
@@ -354,6 +374,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/faq'
+    | '/forgot-password'
     | '/inspection'
     | '/marketplace'
     | '/orders'
@@ -362,6 +383,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/projects'
     | '/referral'
+    | '/reset-password'
     | '/rfq'
     | '/security'
     | '/services'
@@ -388,6 +410,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/faq'
+    | '/forgot-password'
     | '/inspection'
     | '/marketplace'
     | '/orders'
@@ -396,6 +419,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/projects'
     | '/referral'
+    | '/reset-password'
     | '/rfq'
     | '/security'
     | '/services'
@@ -423,6 +447,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
   FaqRoute: typeof FaqRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   InspectionRoute: typeof InspectionRoute
   MarketplaceRoute: typeof MarketplaceRoute
   OrdersRoute: typeof OrdersRouteWithChildren
@@ -431,6 +456,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ProjectsRoute: typeof ProjectsRoute
   ReferralRoute: typeof ReferralRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RfqRoute: typeof RfqRoute
   SecurityRoute: typeof SecurityRoute
   ServicesRoute: typeof ServicesRoute
@@ -521,6 +547,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/inspection': {
       id: '/inspection'
       path: '/inspection'
@@ -575,6 +608,13 @@ declare module '@tanstack/react-router' {
       path: '/referral'
       fullPath: '/referral'
       preLoaderRoute: typeof ReferralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rfq': {
@@ -709,6 +749,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
   FaqRoute: FaqRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   InspectionRoute: InspectionRoute,
   MarketplaceRoute: MarketplaceRoute,
   OrdersRoute: OrdersRouteWithChildren,
@@ -717,6 +758,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ProjectsRoute: ProjectsRoute,
   ReferralRoute: ReferralRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RfqRoute: RfqRoute,
   SecurityRoute: SecurityRoute,
   ServicesRoute: ServicesRoute,
