@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useAuth } from "@/lib/use-auth";
 import { useEffect, useMemo, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,6 +36,16 @@ function messageText(message: UIMessage) {
     .join("");
 }
 
+function readableError(message?: string) {
+  if (!message) return "";
+  try {
+    const parsed = JSON.parse(message) as { message?: unknown };
+    return typeof parsed.message === "string" ? parsed.message : message;
+  } catch {
+    return message;
+  }
+}
+
 function AIChat() {
   const { lang, t } = useI18n();
   const transport = useMemo(() => new DefaultChatTransport({
@@ -49,6 +60,8 @@ function AIChat() {
     transport,
     experimental_throttle: 50,
   });
+  const { user, loading: authLoading } = useAuth();
+  const signedOut = !authLoading && !user;
   const [input, setInput] = useState("");
   const [restored, setRestored] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -168,7 +181,7 @@ function AIChat() {
 
           {error && (
             <div role="alert" className="mx-3 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm">
-              <span>{error.message || (lang === "ar" ? "تعذّر إكمال الإجابة." : "The answer could not be completed.")}</span>
+              <span>{readableError(error.message) || (lang === "ar" ? "تعذّر إكمال الإجابة." : "The answer could not be completed.")}</span>
               <Button type="button" variant="outline" size="sm" onClick={() => { clearError(); void regenerate(); }}>{lang === "ar" ? "إعادة المحاولة" : "Retry"}</Button>
             </div>
           )}
@@ -183,6 +196,14 @@ function AIChat() {
             </div>
           )}
 
+          {signedOut ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t p-3 text-sm">
+            <span>{lang === "ar" ? "سجّل الدخول لتتحدث مع JABAL AI." : "Sign in to chat with JABAL AI."}</span>
+            <Button asChild size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90">
+              <Link to="/auth" search={{ redirect: "/ai-chat" }}>{lang === "ar" ? "تسجيل الدخول" : "Sign in"}</Link>
+            </Button>
+          </div>
+          ) : (
           <div className="border-t p-3">
             <PromptInput
               onSubmit={({ text }) => {
@@ -214,6 +235,7 @@ function AIChat() {
               </PromptInputBody>
             </PromptInput>
           </div>
+          )}
         </section>
 
         <p className="mt-3 text-center text-[11px] leading-5 text-muted-foreground">
