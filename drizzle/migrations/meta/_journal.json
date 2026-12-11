@@ -29,6 +29,13 @@
       "when": 1797010740840,
       "tag": "0003_hide_business_phones_from_visitors",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797011097083,
+      "tag": "0004_business_contacts_owner_admin_only",
+      "breakpoints": true
     }
   ]
 }

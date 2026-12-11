@@ -1,3 +1,4 @@
+import { loadDirectory } from "@/lib/directory";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { ArrowLeft, Building2, Clock, MapPin, Star, Check, Send, Camera, CreditCard } from "lucide-react";
@@ -52,12 +53,14 @@ function ProjectDetail() {
     setLoading(true);
     const [{ data: p }, { data: b }, { data: u }, { data: pay }] = await Promise.all([
       supabase.from("turnkey_projects" as never).select("*").eq("id", id).maybeSingle(),
-      supabase.from("contractor_bids" as never).select("*, contractor:contractors(name, name_ar, logo_url, rating, completed_projects)").eq("project_id", id).order("price", { ascending: true }),
+      supabase.from("contractor_bids" as never).select("*").eq("project_id", id).order("price", { ascending: true }),
       supabase.from("project_updates" as never).select("*").eq("project_id", id).order("created_at", { ascending: false }),
       supabase.from("project_payments" as never).select("*").eq("project_id", id).order("due_date", { ascending: true }),
     ]);
     setProject(p as Project | null);
-    setBids((b as Bid[]) ?? []);
+    const contractors = await loadDirectory<{ id: string; name: string; name_ar: string | null; logo_url: string | null; rating: number | null; completed_projects: number | null }>("contractors");
+    const byId = new Map(contractors.map((c) => [c.id, c]));
+    setBids((((b ?? []) as Array<Bid & { contractor_id: string }>).map((bid) => ({ ...bid, contractor: byId.get(bid.contractor_id) ?? null })) as Bid[]));
     setUpdates((u as Update[]) ?? []);
     setPayments((pay as Payment[]) ?? []);
     setLoading(false);
@@ -301,8 +304,8 @@ function ContractorPicker({ value, onChange, lang }: { value: string; onChange: 
   const [items, setItems] = useState<{ id: string; name: string; name_ar: string | null }[]>([]);
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.from("contractors" as never).select("id, name, name_ar").order("name");
-      setItems((data as { id: string; name: string; name_ar: string | null }[]) ?? []);
+      const data = await loadDirectory<{ id: string; name: string; name_ar: string | null }>("contractors");
+      setItems([...data].sort((a, b) => a.name.localeCompare(b.name)));
     })();
   }, []);
   return (
