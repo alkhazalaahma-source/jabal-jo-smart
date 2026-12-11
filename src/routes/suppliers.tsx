@@ -1,3 +1,4 @@
+import { loadDirectory } from "@/lib/directory";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Factory, Truck, Star, Phone, MapPin, BadgeCheck } from "lucide-react";
@@ -25,7 +26,7 @@ function Suppliers() {
   const [filter, setFilter] = useState<"all" | "factory" | "supplier">("all");
 
   useEffect(() => {
-    supabase.from("suppliers").select("*").order("featured", { ascending: false }).then(({ data }) => setItems((data ?? []) as S[]));
+    loadDirectory<S>("suppliers").then(setItems);
   }, []);
 
   const filtered = items.filter((i) => filter === "all" || i.type === filter);

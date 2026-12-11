@@ -10,7 +10,22 @@ const requestSchema = z.object({ messages: z.array(z.object({
   parts: z.array(z.object({ type: z.enum(["text", "reasoning"]), text: z.string() })),
 })) });
 
+async function isSignedIn(request: Request): Promise<boolean> {
+  const header = request.headers.get("authorization");
+  if (!header?.startsWith("Bearer ")) return false;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return false;
+  const { createClient } = await import("@supabase/supabase-js");
+  const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await client.auth.getClaims(header.slice(7));
+  return !error && !!data?.claims?.sub;
+}
+
 export async function handleJabalChat(request: Request): Promise<Response> {
+  if (!(await isSignedIn(request))) {
+    return Response.json({ message: "سجّل الدخول لاستخدام JABAL AI. / Please sign in to use JABAL AI." }, { status: 401 });
+  }
   let messages;
   try {
     const body = await request.text();

@@ -1,3 +1,4 @@
+import { loadDirectory } from "@/lib/directory";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Building2, MapPin, Ruler, Star, Plus, ArrowLeft, ArrowRight } from "lucide-react";
@@ -34,8 +35,7 @@ function TurnkeyPage() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.from("contractors" as never).select("*").order("featured", { ascending: false }).order("rating", { ascending: false });
-      setContractors((data as Contractor[]) ?? []);
+      setContractors(await loadDirectory<Contractor>("contractors"));
       setLoading(false);
     })();
   }, []);

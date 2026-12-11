@@ -1,3 +1,4 @@
+import { loadDirectory } from "@/lib/directory";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { HardHat, Ruler, Hammer, Truck, Wrench, PaintBucket, Zap, Droplets, Star, Phone, BadgeCheck, MapPin } from "lucide-react";
@@ -38,8 +39,7 @@ function Services() {
   const [filter, setFilter] = useState<string>("all");
 
   useEffect(() => {
-    supabase.from("service_providers").select("*").order("featured", { ascending: false }).order("rating", { ascending: false })
-      .then(({ data }) => setProviders((data ?? []) as Provider[]));
+    loadDirectory<Provider>("service_providers").then(setProviders);
   }, []);
 
   const filtered = filter === "all" ? providers : providers.filter((p) => p.service_slug === filter);

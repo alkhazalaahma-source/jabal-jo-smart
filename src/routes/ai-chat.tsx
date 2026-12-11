@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useChat } from "@ai-sdk/react";
+import { supabase } from "@/integrations/supabase/client";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { Bot, Check, Copy, RotateCcw, Sparkles, User as UserIcon } from "lucide-react";
 import { Layout } from "@/components/Layout";
@@ -36,7 +37,14 @@ function messageText(message: UIMessage) {
 
 function AIChat() {
   const { lang, t } = useI18n();
-  const transport = useMemo(() => new DefaultChatTransport({ api: "/api/chat" }), []);
+  const transport = useMemo(() => new DefaultChatTransport({
+    api: "/api/chat",
+    headers: async (): Promise<Record<string, string>> => {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    },
+  }), []);
   const { messages, setMessages, sendMessage, regenerate, status, stop, error, clearError } = useChat({
     transport,
     experimental_throttle: 50,

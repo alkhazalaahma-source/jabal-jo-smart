@@ -1444,6 +1444,67 @@ export type Database = {
         }
         Returns: Json
       }
+      public_contractors: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bio: string
+          bio_ar: string
+          completed_projects: number
+          created_at: string
+          experience_years: number
+          featured: boolean
+          id: string
+          logo_url: string
+          name: string
+          name_ar: string
+          portfolio: Json
+          rating: number
+          rating_count: number
+          regions: string[]
+          specialties: string[]
+          verified: boolean
+        }[]
+      }
+      public_service_providers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          bio: string
+          bio_ar: string
+          city: string
+          created_at: string
+          experience_years: number
+          featured: boolean
+          hourly_rate: number
+          id: string
+          name: string
+          name_ar: string
+          rating: number
+          rating_count: number
+          service_slug: string
+          specialty: string
+          specialty_ar: string
+          verified: boolean
+        }[]
+      }
+      public_suppliers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          city: string
+          created_at: string
+          description: string
+          description_ar: string
+          featured: boolean
+          id: string
+          logo_url: string
+          name: string
+          name_ar: string
+          rating: number
+          type: string
+          verified: boolean
+        }[]
+      }
       supplier_dashboard_summary: {
         Args: { p_low_stock?: number }
         Returns: Json
