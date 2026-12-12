@@ -1,3 +1,9 @@
+# Critical accessibility fixes
+- [ ] Associate existing bilingual form labels with their inputs and selectors.
+- [ ] Name sorting, copy, MFA, and account controls without changing their behavior.
+- [ ] Make marketplace category filters keyboard-operable with an announced selected state.
+- [ ] Verify all three groups in Arabic and English; keep warning-level issues out of scope.
+
 # JABAL marketplace upgrade
 ## Current error repair
 - [ ] Repair the marketplace build failure and inspect current runtime errors.

@@ -86,10 +86,10 @@ function Profile() {
         </div>
 
         <form onSubmit={save} className="bg-card border rounded-xl p-6 space-y-4">
-          <div><Label>{t("email")}</Label><Input value={user?.email ?? ""} disabled /></div>
-          <div><Label>{t("full_name")}</Label><Input value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
-          <div><Label>{t("phone")}</Label><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
-          <div><Label>{t("city")}</Label><Input value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></div>
+          <div><Label htmlFor="profile-email">{t("email")}</Label><Input id="profile-email" value={user?.email ?? ""} disabled /></div>
+          <div><Label htmlFor="profile-name">{t("full_name")}</Label><Input id="profile-name" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
+          <div><Label htmlFor="profile-phone">{t("phone")}</Label><Input id="profile-phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
+          <div><Label htmlFor="profile-city">{t("city")}</Label><Input id="profile-city" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></div>
           <div className="flex gap-3">
             <Button type="submit" disabled={saving} className="bg-orange-grad text-accent-foreground hover:opacity-90">{saving ? t("loading") : (lang === "ar" ? "حفظ" : "Save")}</Button>
             <Button type="button" variant="outline" onClick={() => signOut()}>{t("logout")}</Button>

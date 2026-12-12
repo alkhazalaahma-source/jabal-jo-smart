@@ -58,17 +58,17 @@ function Referral() {
         </div>
 
         <div className="bg-card border rounded-xl p-6 mb-4">
-          <label className="text-sm font-semibold mb-2 block">{lang === "ar" ? "كود الإحالة" : "Referral Code"}</label>
+          <label htmlFor="referral-code" className="text-sm font-semibold mb-2 block">{lang === "ar" ? "كود الإحالة" : "Referral Code"}</label>
           <div className="flex gap-2">
-            <Input value={code} readOnly className="font-mono font-bold text-lg" />
-            <Button onClick={copy} variant="outline"><Copy className="h-4 w-4" /></Button>
+            <Input id="referral-code" value={code} readOnly className="font-mono font-bold text-lg" />
+            <Button aria-label={lang === "ar" ? "نسخ رابط الدعوة" : "Copy invite link"} onClick={copy} variant="outline"><Copy className="h-4 w-4" /></Button>
           </div>
         </div>
 
         <div className="bg-card border rounded-xl p-6">
-          <label className="text-sm font-semibold mb-2 block">{lang === "ar" ? "رابط الدعوة" : "Invite Link"}</label>
+          <label htmlFor="referral-link" className="text-sm font-semibold mb-2 block">{lang === "ar" ? "رابط الدعوة" : "Invite Link"}</label>
           <div className="flex gap-2">
-            <Input value={url} readOnly className="text-xs" />
+            <Input id="referral-link" value={url} readOnly className="text-xs" />
             <Button onClick={share} className="bg-orange-grad text-accent-foreground"><Share2 className="h-4 w-4 mr-1" /> {lang === "ar" ? "شارك" : "Share"}</Button>
           </div>
         </div>

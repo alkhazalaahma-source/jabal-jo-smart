@@ -119,9 +119,9 @@ function PricingPage() {
             </div>
 
             <div>
-              <Label>{lang === "ar" ? "نوع المشروع" : "Project type"}</Label>
+              <Label htmlFor="pricing-project-type">{lang === "ar" ? "نوع المشروع" : "Project type"}</Label>
               <Select value={projectType} onValueChange={setProjectType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="pricing-project-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="residential">{lang === "ar" ? "بناء سكني" : "Residential"}</SelectItem>
                   <SelectItem value="villa">{lang === "ar" ? "فيلا فاخرة" : "Luxury villa"}</SelectItem>
@@ -134,19 +134,19 @@ function PricingPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>{lang === "ar" ? "المساحة (م²)" : "Area (m²)"}</Label>
-                <Input type="number" min={20} max={20000} value={area} onChange={(e) => setArea(Number(e.target.value) || 0)} />
+                <Label htmlFor="pricing-area">{lang === "ar" ? "المساحة (م²)" : "Area (m²)"}</Label>
+                <Input id="pricing-area" type="number" min={20} max={20000} value={area} onChange={(e) => setArea(Number(e.target.value) || 0)} />
               </div>
               <div>
-                <Label>{lang === "ar" ? "عدد الطوابق" : "Floors"}</Label>
-                <Input type="number" min={1} max={20} value={floors} onChange={(e) => setFloors(Number(e.target.value) || 1)} />
+                <Label htmlFor="pricing-floors">{lang === "ar" ? "عدد الطوابق" : "Floors"}</Label>
+                <Input id="pricing-floors" type="number" min={1} max={20} value={floors} onChange={(e) => setFloors(Number(e.target.value) || 1)} />
               </div>
             </div>
 
             <div>
-              <Label>{lang === "ar" ? "مستوى التشطيب" : "Finish level"}</Label>
+              <Label htmlFor="pricing-finish">{lang === "ar" ? "مستوى التشطيب" : "Finish level"}</Label>
               <Select value={finish} onValueChange={setFinish}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="pricing-finish"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="economy">{lang === "ar" ? "اقتصادي" : "Economy"}</SelectItem>
                   <SelectItem value="standard">{lang === "ar" ? "قياسي" : "Standard"}</SelectItem>
@@ -158,9 +158,9 @@ function PricingPage() {
 
             <div className="border-t pt-4 space-y-3">
               <div className="font-semibold">{lang === "ar" ? "احصل على عرض رسمي" : "Get a formal quote"}</div>
-              <Input placeholder={t("full_name")} value={fullName} onChange={(e) => setFullName(e.target.value)} />
-              <Input placeholder={t("phone")} value={phone} onChange={(e) => setPhone(e.target.value)} />
-              <Textarea placeholder={t("notes")} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+              <Input aria-label={t("full_name")} placeholder={t("full_name")} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Input aria-label={t("phone")} placeholder={t("phone")} value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <Textarea aria-label={t("notes")} placeholder={t("notes")} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
               <Button onClick={submit} disabled={saving} className="w-full bg-orange-grad text-accent-foreground">
                 <Send className="h-4 w-4 me-2" />
                 {saving ? t("loading") : (lang === "ar" ? "إرسال طلب عرض السعر" : "Request formal quote")}

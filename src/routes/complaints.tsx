@@ -49,11 +49,11 @@ function Complaints() {
         <h1 className="text-3xl font-black mb-2">{t("complaints")}</h1>
         <p className="text-muted-foreground mb-6">{lang === "ar" ? "نأخذ شكواك بجدية. سنرد خلال 24 ساعة." : "We take complaints seriously. Reply within 24h."}</p>
         <form onSubmit={submit} className="bg-card border rounded-xl p-6 space-y-4">
-          <div><Label>{t("full_name")}</Label><Input required minLength={2} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
-          <div><Label>{t("email")}</Label><Input type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-          <div><Label>{t("phone")}</Label><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
-          <div><Label>{t("subject")}</Label><Input required minLength={2} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
-          <div><Label>{t("message")}</Label><Textarea required minLength={5} rows={5} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
+          <div><Label htmlFor="complaints-name">{t("full_name")}</Label><Input id="complaints-name" required minLength={2} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
+          <div><Label htmlFor="complaints-email">{t("email")}</Label><Input id="complaints-email" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+          <div><Label htmlFor="complaints-phone">{t("phone")}</Label><Input id="complaints-phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
+          <div><Label htmlFor="complaints-subject">{t("subject")}</Label><Input id="complaints-subject" required minLength={2} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
+          <div><Label htmlFor="complaints-message">{t("message")}</Label><Textarea id="complaints-message" required minLength={5} rows={5} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
           <Button type="submit" disabled={loading} className="w-full bg-orange-grad text-accent-foreground hover:opacity-90">{loading ? t("loading") : t("send")}</Button>
         </form>
       </div>

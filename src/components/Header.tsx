@@ -72,7 +72,7 @@ export function Header() {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon"><User className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon" aria-label={lang === "ar" ? "قائمة الحساب" : "Account menu"}><User className="h-5 w-5" /></Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
                 <DropdownMenuItem onClick={() => router.navigate({ to: "/dashboard" })}>{lang === "ar" ? "لوحتي" : "Dashboard"}</DropdownMenuItem>

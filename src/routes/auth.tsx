@@ -118,7 +118,7 @@ function AuthPage() {
                 <h2 className="text-lg font-bold">{lang === "ar" ? "التحقق بخطوتين" : "Two-Factor Verification"}</h2>
                 <p className="text-sm text-muted-foreground mt-1">{lang === "ar" ? "أدخل الرمز من تطبيق المصادقة" : "Enter the code from your authenticator app"}</p>
               </div>
-              <Input maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))} placeholder="123456" className="text-center text-2xl tracking-widest font-mono" autoFocus />
+              <Input aria-label={lang === "ar" ? "رمز التحقق بخطوتين" : "Two-factor verification code"} maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))} placeholder="123456" className="text-center text-2xl tracking-widest font-mono" autoFocus />
               <Button onClick={verifyMfa} disabled={loading || mfaCode.length !== 6} className="w-full bg-orange-grad text-accent-foreground hover:opacity-90">{loading ? t("loading") : (lang === "ar" ? "تحقق" : "Verify")}</Button>
               <Button variant="ghost" className="w-full" onClick={() => { setMfa(null); setMfaCode(""); supabase.auth.signOut(); }}>{lang === "ar" ? "إلغاء" : "Cancel"}</Button>
             </div>
@@ -144,8 +144,8 @@ function AuthPage() {
 
             <TabsContent value="login">
               <form onSubmit={doLogin} className="space-y-3 mt-4">
-                <div><Label>{t("email")}</Label><Input type="email" required value={login.email} onChange={(e) => setLogin({ ...login, email: e.target.value })} /></div>
-                <div><Label>{t("password")}</Label><PasswordInput required autoComplete="current-password" value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} /></div>
+                <div><Label htmlFor="auth-login-email">{t("email")}</Label><Input id="auth-login-email" type="email" required value={login.email} onChange={(e) => setLogin({ ...login, email: e.target.value })} /></div>
+                <div><Label htmlFor="auth-login-password">{t("password")}</Label><PasswordInput id="auth-login-password" required autoComplete="current-password" value={login.password} onChange={(e) => setLogin({ ...login, password: e.target.value })} /></div>
                 <div className="text-end"><Link to="/forgot-password" className="text-xs text-accent hover:underline">{lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot password?"}</Link></div>
                 <Button type="submit" disabled={loading} className="w-full bg-orange-grad text-accent-foreground hover:opacity-90">{loading ? t("loading") : t("login")}</Button>
               </form>
@@ -153,10 +153,10 @@ function AuthPage() {
 
             <TabsContent value="signup">
               <form onSubmit={doSignup} className="space-y-3 mt-4">
-                <div><Label>{t("full_name")}</Label><Input required value={signup.full_name} onChange={(e) => setSignup({ ...signup, full_name: e.target.value })} /></div>
-                <div><Label>{t("email")}</Label><Input type="email" required value={signup.email} onChange={(e) => setSignup({ ...signup, email: e.target.value })} /></div>
-                <div><Label>{t("phone")}</Label><Input value={signup.phone} onChange={(e) => setSignup({ ...signup, phone: e.target.value })} /></div>
-                <div><Label>{t("password")}</Label><PasswordInput required autoComplete="new-password" value={signup.password} onChange={(e) => setSignup({ ...signup, password: e.target.value })} /></div>
+                <div><Label htmlFor="auth-signup-name">{t("full_name")}</Label><Input id="auth-signup-name" required value={signup.full_name} onChange={(e) => setSignup({ ...signup, full_name: e.target.value })} /></div>
+                <div><Label htmlFor="auth-signup-email">{t("email")}</Label><Input id="auth-signup-email" type="email" required value={signup.email} onChange={(e) => setSignup({ ...signup, email: e.target.value })} /></div>
+                <div><Label htmlFor="auth-signup-phone">{t("phone")}</Label><Input id="auth-signup-phone" value={signup.phone} onChange={(e) => setSignup({ ...signup, phone: e.target.value })} /></div>
+                <div><Label htmlFor="auth-signup-password">{t("password")}</Label><PasswordInput id="auth-signup-password" required autoComplete="new-password" value={signup.password} onChange={(e) => setSignup({ ...signup, password: e.target.value })} /></div>
                 {signup.password && <PasswordStrength value={signup.password} />}
                 <Button type="submit" disabled={loading} className="w-full bg-orange-grad text-accent-foreground hover:opacity-90">{loading ? t("loading") : t("register")}</Button>
               </form>

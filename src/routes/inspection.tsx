@@ -121,25 +121,25 @@ function InspectionPage() {
         <div className="bg-card border rounded-2xl p-6 shadow-card max-w-3xl mx-auto space-y-4">
           <div className="grid md:grid-cols-2 gap-3">
             <div>
-              <Label>{t("full_name")} *</Label>
-              <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <Label htmlFor="inspection-name">{t("full_name")} *</Label>
+              <Input id="inspection-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div>
-              <Label>{t("phone")} *</Label>
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" />
+              <Label htmlFor="inspection-phone">{t("phone")} *</Label>
+              <Input id="inspection-phone" value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" />
             </div>
             <div>
-              <Label>{lang === "ar" ? "البريد الإلكتروني" : "Email"}</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" />
+              <Label htmlFor="inspection-email">{lang === "ar" ? "البريد الإلكتروني" : "Email"}</Label>
+              <Input id="inspection-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" />
             </div>
             <div>
-              <Label>{t("city")} *</Label>
-              <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder={lang === "ar" ? "عمّان، إربد..." : "Amman, Irbid..."} />
+              <Label htmlFor="inspection-city">{t("city")} *</Label>
+              <Input id="inspection-city" value={city} onChange={(e) => setCity(e.target.value)} placeholder={lang === "ar" ? "عمّان، إربد..." : "Amman, Irbid..."} />
             </div>
             <div>
-              <Label>{lang === "ar" ? "نوع المشروع" : "Project type"}</Label>
+              <Label htmlFor="inspection-project-type">{lang === "ar" ? "نوع المشروع" : "Project type"}</Label>
               <Select value={projectType} onValueChange={setProjectType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="inspection-project-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="residential">{lang === "ar" ? "سكني" : "Residential"}</SelectItem>
                   <SelectItem value="villa">{lang === "ar" ? "فيلا" : "Villa"}</SelectItem>
@@ -149,21 +149,21 @@ function InspectionPage() {
               </Select>
             </div>
             <div>
-              <Label>{lang === "ar" ? "المساحة (م²)" : "Area (m²)"}</Label>
-              <Input type="number" value={area} onChange={(e) => setArea(e.target.value)} />
+              <Label htmlFor="inspection-area">{lang === "ar" ? "المساحة (م²)" : "Area (m²)"}</Label>
+              <Input id="inspection-area" type="number" value={area} onChange={(e) => setArea(e.target.value)} />
             </div>
             <div className="md:col-span-2">
-              <Label>{t("address")} *</Label>
-              <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+              <Label htmlFor="inspection-address">{t("address")} *</Label>
+              <Input id="inspection-address" value={address} onChange={(e) => setAddress(e.target.value)} />
             </div>
             <div>
-              <Label>{lang === "ar" ? "التاريخ المفضّل" : "Preferred date"}</Label>
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} min={new Date().toISOString().split("T")[0]} />
+              <Label htmlFor="inspection-date">{lang === "ar" ? "التاريخ المفضّل" : "Preferred date"}</Label>
+              <Input id="inspection-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} min={new Date().toISOString().split("T")[0]} />
             </div>
             <div>
-              <Label>{lang === "ar" ? "الوقت المفضّل" : "Preferred time"}</Label>
+              <Label htmlFor="inspection-time">{lang === "ar" ? "الوقت المفضّل" : "Preferred time"}</Label>
               <Select value={time} onValueChange={setTime}>
-                <SelectTrigger><SelectValue placeholder={lang === "ar" ? "اختر الوقت" : "Pick a time"} /></SelectTrigger>
+                <SelectTrigger id="inspection-time"><SelectValue placeholder={lang === "ar" ? "اختر الوقت" : "Pick a time"} /></SelectTrigger>
                 <SelectContent>
                   {["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"].map((h) => (
                     <SelectItem key={h} value={h}>{h}</SelectItem>
@@ -172,8 +172,8 @@ function InspectionPage() {
               </Select>
             </div>
             <div className="md:col-span-2">
-              <Label>{t("notes")}</Label>
-              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
+              <Label htmlFor="inspection-notes">{t("notes")}</Label>
+              <Textarea id="inspection-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
             </div>
           </div>
           <Button onClick={submit} disabled={saving} className="w-full bg-orange-grad text-accent-foreground" size="lg">

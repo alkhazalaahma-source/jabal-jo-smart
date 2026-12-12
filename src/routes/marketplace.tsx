@@ -5,7 +5,8 @@ import { Layout } from "@/components/Layout";
 import { ProductCard, type Product } from "@/components/ProductCard";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
+import { badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -76,10 +77,10 @@ function Marketplace() {
         <div className="flex flex-col md:flex-row gap-3 mb-6">
           <div className="relative flex-1">
             <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search_placeholder")} className="ps-9" />
+            <Input aria-label={lang === "ar" ? "البحث في المنتجات" : "Search products"} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search_placeholder")} className="ps-9" />
           </div>
           <Select value={sort} onValueChange={setSort}>
-            <SelectTrigger className="md:w-56"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label={lang === "ar" ? "ترتيب المنتجات" : "Sort products"} className="md:w-56"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="newest">{t("sort_newest")}</SelectItem>
               <SelectItem value="price_low">{t("sort_price_low")}</SelectItem>
@@ -89,18 +90,20 @@ function Marketplace() {
         </div>
 
         <div className="flex flex-wrap gap-2 mb-8">
-          <Badge variant={cat === "" ? "default" : "outline"} className="cursor-pointer text-sm px-3 py-1" onClick={() => setCat("")}>
+          <Button type="button" variant="ghost" aria-pressed={cat === ""} className={cn(badgeVariants({ variant: cat === "" ? "default" : "outline" }), "h-auto gap-0 justify-start text-sm px-3 py-1", cat !== "" && "hover:bg-transparent hover:text-foreground")} onClick={() => setCat("")}>
             {t("filter_all")}
-          </Badge>
+          </Button>
           {categories.map((c) => (
-            <Badge
+            <Button
               key={c.id}
-              variant={cat === c.slug ? "default" : "outline"}
-              className="cursor-pointer text-sm px-3 py-1"
+              type="button"
+              variant="ghost"
+              aria-pressed={cat === c.slug}
+              className={cn(badgeVariants({ variant: cat === c.slug ? "default" : "outline" }), "h-auto gap-0 justify-start text-sm px-3 py-1", cat !== c.slug && "hover:bg-transparent hover:text-foreground")}
               onClick={() => setCat(c.slug)}
             >
               {c.icon} {lang === "ar" ? c.name_ar : c.name_en}
-            </Badge>
+            </Button>
           ))}
         </div>
 

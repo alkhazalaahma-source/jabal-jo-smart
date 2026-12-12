@@ -54,12 +54,12 @@ function Contact() {
 
           <form onSubmit={submit} className="lg:col-span-2 bg-card border rounded-xl p-6 space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><Label>{t("full_name")}</Label><Input required minLength={2} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
-              <div><Label>{t("email")}</Label><Input type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
-              <div><Label>{t("phone")}</Label><Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
-              <div><Label>{t("subject")}</Label><Input required minLength={2} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
+              <div><Label htmlFor="contact-name">{t("full_name")}</Label><Input id="contact-name" required minLength={2} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
+              <div><Label htmlFor="contact-email">{t("email")}</Label><Input id="contact-email" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+              <div><Label htmlFor="contact-phone">{t("phone")}</Label><Input id="contact-phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
+              <div><Label htmlFor="contact-subject">{t("subject")}</Label><Input id="contact-subject" required minLength={2} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></div>
             </div>
-            <div><Label>{t("message")}</Label><Textarea required minLength={5} rows={6} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
+            <div><Label htmlFor="contact-message">{t("message")}</Label><Textarea id="contact-message" required minLength={5} rows={6} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
             <Button type="submit" disabled={loading} className="bg-orange-grad text-accent-foreground hover:opacity-90" size="lg">{loading ? t("loading") : t("send")}</Button>
           </form>
         </div>

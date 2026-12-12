@@ -66,23 +66,23 @@ function RFQ() {
         <p className="text-muted-foreground mb-6">{lang === "ar" ? "املأ الطلب واستقبل عروض من أفضل الموردين" : "Submit and receive offers from top suppliers"}</p>
         <form onSubmit={submit} className="space-y-4 bg-card border rounded-xl p-6">
           <div className="grid sm:grid-cols-2 gap-4">
-            <div><Label>{lang === "ar" ? "الاسم" : "Name"}</Label><Input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
-            <div><Label>{lang === "ar" ? "الهاتف" : "Phone"}</Label><Input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
-            <div><Label>{lang === "ar" ? "البريد" : "Email"}</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-            <div><Label>{lang === "ar" ? "المدينة" : "City"}</Label><Input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
-            <div><Label>{lang === "ar" ? "المادة" : "Material"}</Label><Input required value={form.material} onChange={(e) => setForm({ ...form, material: e.target.value })} placeholder={lang === "ar" ? "إسمنت، حديد، بحص..." : "Cement, Steel..."} /></div>
-            <div><Label>{lang === "ar" ? "الكمية" : "Quantity"}</Label><Input required type="number" min="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} /></div>
-            <div><Label>{lang === "ar" ? "الوحدة" : "Unit"}</Label>
-              <select className="w-full h-10 rounded-md border bg-background px-3" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}>
+            <div><Label htmlFor="rfq-name">{lang === "ar" ? "الاسم" : "Name"}</Label><Input id="rfq-name" required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
+            <div><Label htmlFor="rfq-phone">{lang === "ar" ? "الهاتف" : "Phone"}</Label><Input id="rfq-phone" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+            <div><Label htmlFor="rfq-email">{lang === "ar" ? "البريد" : "Email"}</Label><Input id="rfq-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+            <div><Label htmlFor="rfq-city">{lang === "ar" ? "المدينة" : "City"}</Label><Input id="rfq-city" required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></div>
+            <div><Label htmlFor="rfq-material">{lang === "ar" ? "المادة" : "Material"}</Label><Input id="rfq-material" required value={form.material} onChange={(e) => setForm({ ...form, material: e.target.value })} placeholder={lang === "ar" ? "إسمنت، حديد، بحص..." : "Cement, Steel..."} /></div>
+            <div><Label htmlFor="rfq-quantity">{lang === "ar" ? "الكمية" : "Quantity"}</Label><Input id="rfq-quantity" required type="number" min="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} /></div>
+            <div><Label htmlFor="rfq-unit">{lang === "ar" ? "الوحدة" : "Unit"}</Label>
+              <select id="rfq-unit" className="w-full h-10 rounded-md border bg-background px-3" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })}>
                 <option value="ton">{lang === "ar" ? "طن" : "Ton"}</option>
                 <option value="bag">{lang === "ar" ? "كيس" : "Bag"}</option>
                 <option value="m3">{lang === "ar" ? "م³" : "m³"}</option>
                 <option value="piece">{lang === "ar" ? "قطعة" : "Piece"}</option>
               </select>
             </div>
-            <div><Label>{lang === "ar" ? "تاريخ التسليم" : "Delivery Date"}</Label><Input type="date" value={form.delivery_date} onChange={(e) => setForm({ ...form, delivery_date: e.target.value })} /></div>
+            <div><Label htmlFor="rfq-delivery-date">{lang === "ar" ? "تاريخ التسليم" : "Delivery Date"}</Label><Input id="rfq-delivery-date" type="date" value={form.delivery_date} onChange={(e) => setForm({ ...form, delivery_date: e.target.value })} /></div>
           </div>
-          <div><Label>{lang === "ar" ? "ملاحظات" : "Notes"}</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          <div><Label htmlFor="rfq-notes">{lang === "ar" ? "ملاحظات" : "Notes"}</Label><Textarea id="rfq-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
           <Button type="submit" disabled={loading} className="w-full bg-orange-grad text-accent-foreground">
             <Send className="h-4 w-4 mr-2" /> {loading ? "..." : (lang === "ar" ? "إرسال الطلب" : "Send Request")}
           </Button>
