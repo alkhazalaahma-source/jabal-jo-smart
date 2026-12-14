@@ -1,5 +1,4 @@
 # Current request: original dashboard entry animation
-- [x] Synchronize decoded artwork, letter disappearance, ring rotation, and exit against the uploaded reference; compared 12 timeline samples on mobile and desktop.
 - [x] Port only the original logo intro without changing site pages or data.
 - [x] Verify mobile, desktop, skip, repeat visits, and reduced motion.
 

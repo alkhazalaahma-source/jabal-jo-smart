@@ -287,12 +287,9 @@
 .entry-intro .entry-expand { animation:entry-expand .62s 2.45s cubic-bezier(.6,0,.9,.5) forwards; }
 .entry-intro .entry-progress { background:var(--entry-track-inverse);animation:fade-in .3s 3.3s both; }
 .entry-intro { clip-path:circle(150% at 50% 50%);transition:clip-path .6s cubic-bezier(.7,0,.3,1); }
-.entry-intro:not(.entry-pending) { animation:entry-clock 3.3s linear both; }
-.entry-short:not(.entry-pending) { animation:entry-clock .55s linear both; }
 .entry-splash.entry-out { opacity:0;pointer-events:none; }
 .entry-intro.entry-out { opacity:1;clip-path:circle(0% at 50% 50%); }
-.entry-pending .entry-stage { opacity:0; }
-.entry-pending,.entry-pending * { animation:none!important; }
+.entry-pending .entry-stage { opacity:0;animation:none; }
 .entry-content-waiting { visibility:hidden; }
 .entry-splash .entry-skip { position:absolute;inset:0;width:100%;height:100%;z-index:2;border-radius:0;background:transparent; }
 .entry-splash .entry-skip:hover { background:transparent; }
@@ -305,7 +302,6 @@
 @keyframes entry-spin { to { transform:rotate(360deg); } }
 @keyframes entry-load { from { transform:translateX(-100%); } to { transform:translateX(200%); } }
 @keyframes entry-pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.07); } }
-@keyframes entry-clock { from { isolation:isolate; } to { isolation:isolate; } }
 @media(prefers-reduced-motion:reduce) {
   .entry-splash { display:none; }
   .entry-content-waiting { visibility:visible; }
