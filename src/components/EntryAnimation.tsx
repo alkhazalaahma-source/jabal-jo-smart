@@ -10,6 +10,8 @@ export function EntryAnimation({ children }: { children: ReactNode }) {
   const [longIntro, setLongIntro] = useState(false);
 
   useEffect(() => {
+    let disposed = false;
+    let started = false;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) {
       setPhase("done");
@@ -22,15 +24,29 @@ export function EntryAnimation({ children }: { children: ReactNode }) {
     } catch {
       // Storage restrictions must never prevent access to the site.
     }
-    setLongIntro(firstVisit);
-    setPhase(firstVisit ? "intro" : "short");
-    const timer = window.setTimeout(() => setPhase(current => current === "intro" || current === "short" ? "out" : current), firstVisit ? 3300 : 550);
+    // Start every animation only after the original artwork is decoded.
+    // Starting the exit timer before React paints shortened the visible sequence.
+    const artwork = [introLogo, ...introLetters].map(src => {
+      const image = new Image();
+      image.src = src;
+      return image.decode().catch(() => undefined);
+    });
+    const fallback = window.setTimeout(start, 1500);
+    function start() {
+      if (disposed || started) return;
+      started = true;
+      window.clearTimeout(fallback);
+      setLongIntro(firstVisit);
+      setPhase(motion.matches ? "done" : firstVisit ? "intro" : "short");
+    }
+    void Promise.all(artwork).then(start);
     const onMotionChange = () => {
       if (motion.matches) setPhase("done");
     };
     motion.addEventListener("change", onMotionChange);
     return () => {
-      window.clearTimeout(timer);
+      disposed = true;
+      window.clearTimeout(fallback);
       motion.removeEventListener("change", onMotionChange);
     };
   }, []);
@@ -58,6 +74,10 @@ export function EntryAnimation({ children }: { children: ReactNode }) {
         <div
           className={`entry-splash ${longIntro ? "entry-intro" : "entry-short"} ${phase === "out" ? "entry-out" : ""} ${phase === "pending" ? "entry-pending" : ""}`}
           data-phase={phase}
+          onAnimationEnd={event => {
+            if (event.target !== event.currentTarget) return;
+            if (phase === "intro" || phase === "short") setPhase("out");
+          }}
         >
           <div role="status" aria-label="جاري التحميل / Loading JABAL" className="sr-only" />
           <div className="entry-stage" aria-hidden="true">
