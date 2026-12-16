@@ -15,7 +15,6 @@ import { CartProvider } from "@/lib/cart";
 
 import { useEffect } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { EntryAnimation } from "@/components/EntryAnimation";
 import { initMonitoring, reportError } from "@/lib/monitoring";
 
 import appCss from "../styles.css?url";
@@ -134,7 +133,7 @@ function RootComponent() {
           <CartProvider>
             <TooltipProvider>
               <ErrorBoundary>
-                <EntryAnimation><Outlet /></EntryAnimation>
+                <Outlet />
               </ErrorBoundary>
               <Toaster richColors position="top-center" />
             </TooltipProvider>

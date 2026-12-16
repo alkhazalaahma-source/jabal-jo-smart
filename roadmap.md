@@ -1,7 +1,3 @@
-# Current request: original dashboard entry animation
-- [x] Port only the original logo intro without changing site pages or data.
-- [x] Verify mobile, desktop, skip, repeat visits, and reduced motion.
-
 # Critical accessibility fixes
 - [ ] Associate existing bilingual form labels with their inputs and selectors.
 - [ ] Name sorting, copy, MFA, and account controls without changing their behavior.
